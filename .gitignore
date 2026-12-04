@@ -1,0 +1,30 @@
+# Node.js / Next.js
+node_modules/
+frontend/node_modules/
+.next/
+frontend/.next/
+out/
+
+# Python virtual environments & bytecode
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environment variables & secrets
+.env
+.env.local
+.env.*.local
+frontend/.env
+frontend/.env.local
+
+# Ephemeral runtime & OS files
+output/web_sessions/
+output/replay_sandbox/
+.vercel/
+.DS_Store
+Thumbs.db
+*.tmp

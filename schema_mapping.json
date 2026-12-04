@@ -1,0 +1,30 @@
+{
+  "source_A.csv": {
+    "record_id": "record_id",
+    "record_date": "record_date",
+    "store_id": "store_id",
+    "sku_id": "sku_id",
+    "customer_id": "customer_id",
+    "channel": "channel",
+    "quantity": "quantity",
+    "unit_price": "unit_price",
+    "unit_cost": "unit_cost",
+    "discount_rate": "discount_rate",
+    "status": "status",
+    "collection_age_days": "collection_age_days"
+  },
+  "source_B.csv": {
+    "src_record_id": "record_id",
+    "src_record_date": "record_date",
+    "src_store_id": "store_id",
+    "src_sku_id": "sku_id",
+    "src_customer_id": "customer_id",
+    "src_channel": "channel",
+    "src_quantity": "quantity",
+    "src_unit_price": "unit_price",
+    "src_unit_cost": "unit_cost",
+    "src_discount_rate": "discount_rate",
+    "src_status": "status",
+    "src_collection_age_days": "collection_age_days"
+  }
+}

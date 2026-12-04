@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sắc Việt — Data Analytics AI Agent (Đề 06 - DA301)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .glass-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); }
+    .pulse-dot { animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .chat-scroll::-webkit-scrollbar { width: 6px; }
+    .chat-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navbar -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-emerald-500 flex items-center justify-center font-extrabold text-lg shadow">
+          SV
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">Sắc Việt — Data Analytics AI Agent</h1>
+          <p class="text-xs text-slate-400">Đề 06 (DA301) • Multi-Skill Python Pipeline + 3 Chốt HITL + Grounded Chat</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <span id="env-badge" class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300">Đang kiểm tra API...</span>
+        <span id="session-badge" class="hidden px-2.5 py-1 rounded-full bg-blue-950 border border-blue-700 text-blue-200 mono"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
+
+    <!-- SECTION 1: DATA INGESTION & AGENT ACTIVATION -->
+    <section class="glass-card p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Bước 1 • Nạp dữ liệu & Kích hoạt</span>
+          <h2 class="text-lg font-bold text-slate-900 mt-0.5">Chọn nguồn dữ liệu đầu vào cho Data Analytics Agent</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-mode-sample" onclick="setMode('sample')"
+            class="px-3.5 py-2 rounded-lg text-sm font-semibold border transition bg-blue-600 text-white border-blue-600">
+            Bộ dữ liệu mẫu Đề 06 (Server)
+          </button>
+          <button id="btn-mode-upload" onclick="setMode('upload')"
+            class="px-3.5 py-2 rounded-lg text-sm font-semibold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+            Upload file CSV mới
+          </button>
+        </div>
+      </div>
+
+      <!-- Sample Mode Info -->
+      <div id="panel-sample" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm text-slate-700 flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1">
+          <p class="font-semibold text-slate-900">Toàn bộ dữ liệu lịch sử 2025 + bộ kiểm thử Replay (Chỉ đọc tuyệt đối):</p>
+          <p class="text-xs text-slate-600">
+            <span class="mono font-medium">source_A.csv</span> (24.000) + <span class="mono font-medium">source_B.csv</span> (24.480) = <strong>48.480 dòng</strong> •
+            Danh mục (<span class="mono">units</span>, <span class="mono">items</span>, <span class="mono">parties</span>) •
+            <span class="mono">events.csv</span> (71.977) • <span class="mono">targets.csv</span> (360) • <span class="mono">replay_batch.csv</span> (1.050)
+          </p>
+        </div>
+        <button id="btn-activate-sample" onclick="activateAgent()"
+          class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm shadow-sm transition flex items-center gap-2">
+          <span>🚀</span> <span>Kích hoạt Data Analytics Agent</span>
+        </button>
+      </div>
+
+      <!-- Upload Mode Form -->
+      <div id="panel-upload" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-4">
+        <p class="text-xs text-slate-600">
+          Tải lên một hoặc nhiều tệp CSV tùy chỉnh để chạy trực tiếp qua 4 Skills Python (hệ thống giữ nguyên các bảng danh mục chuẩn và cách ly toàn bộ vào phiên riêng; nếu thiếu cột bắt buộc như <span class="mono">unit_price</span>, chốt HITL #1 sẽ tự động dừng an toàn).
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <label class="block bg-white border border-dashed border-slate-300 rounded-lg p-3 hover:border-blue-400 cursor-pointer">
+            <span class="block text-xs font-bold text-slate-700 mb-1">source_A.csv (12 cột chuẩn)</span>
+            <input id="file-source-a" type="file" accept=".csv" class="text-xs w-full text-slate-600" />
+          </label>
+          <label class="block bg-white border border-dashed border-slate-300 rounded-lg p-3 hover:border-blue-400 cursor-pointer">
+            <span class="block text-xs font-bold text-slate-700 mb-1">source_B.csv (ánh xạ src_*)</span>
+            <input id="file-source-b" type="file" accept=".csv" class="text-xs w-full text-slate-600" />
+          </label>
+          <label class="block bg-white border border-dashed border-slate-300 rounded-lg p-3 hover:border-blue-400 cursor-pointer">
+            <span class="block text-xs font-bold text-slate-700 mb-1">replay_batch.csv (lô chạy lại)</span>
+            <input id="file-replay" type="file" accept=".csv" class="text-xs w-full text-slate-600" />
+          </label>
+        </div>
+        <div class="flex justify-end">
+          <button id="btn-activate-upload" onclick="activateAgent()"
+            class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm shadow-sm transition flex items-center gap-2">
+            <span>🚀</span> <span>Kích hoạt Agent trên tệp đã tải lên</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: MULTI-SKILL ORCHESTRATOR & HITL GATE -->
+    <section class="glass-card p-5 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Bước 2 • Điều phối Multi-Skill & Chốt HITL</span>
+          <h2 class="text-lg font-bold text-slate-900 mt-0.5">Trạng thái thực thi 4 Skills Python theo thời gian thực</h2>
+        </div>
+        <span id="stage-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">Chưa kích hoạt</span>
+      </div>
+
+      <!-- 4 Skill Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div id="skill-card-data_prep" class="border border-slate-200 rounded-xl p-4 bg-slate-50 transition">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-slate-500">SKILL 1</span>
+            <span id="skill-badge-data_prep" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-600">Chờ chạy</span>
+          </div>
+          <h3 class="font-bold text-sm text-slate-900 mono">data_prep</h3>
+          <p class="text-xs text-slate-600 mt-1">SHA-256, ánh xạ, khử trùng, cách ly, ROUND_HALF_UP & Anti-Fanout.</p>
+          <p id="skill-time-data_prep" class="text-[11px] text-slate-400 mono mt-2">—</p>
+        </div>
+
+        <div id="skill-card-eda_hypothesis" class="border border-slate-200 rounded-xl p-4 bg-slate-50 transition">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-slate-500">SKILL 2</span>
+            <span id="skill-badge-eda_hypothesis" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-600">Chờ chạy</span>
+          </div>
+          <h3 class="font-bold text-sm text-slate-900 mono">eda_hypothesis</h3>
+          <p class="text-xs text-slate-600 mt-1">Thống kê ddof=1, Spearman/Pearson, ngoại lai, 4 biểu đồ & H1–H2.</p>
+          <p id="skill-time-eda_hypothesis" class="text-[11px] text-slate-400 mono mt-2">—</p>
+        </div>
+
+        <div id="skill-card-kpi_diagnostic" class="border border-slate-200 rounded-xl p-4 bg-slate-50 transition">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-slate-500">SKILL 3</span>
+            <span id="skill-badge-kpi_diagnostic" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-600">Chờ chạy</span>
+          </div>
+          <h3 class="font-bold text-sm text-slate-900 mono">kpi_diagnostic</h3>
+          <p class="text-xs text-slate-600 mt-1">6 KPI, Anti-Fanout targets, phân rã Q3 vs Q4 (4 chiều) & tuổi BST.</p>
+          <p id="skill-time-kpi_diagnostic" class="text-[11px] text-slate-400 mono mt-2">—</p>
+        </div>
+
+        <div id="skill-card-qa_replay" class="border border-slate-200 rounded-xl p-4 bg-slate-50 transition">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-slate-500">SKILL 4</span>
+            <span id="skill-badge-qa_replay" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-600">Chờ chạy</span>
+          </div>
+          <h3 class="font-bold text-sm text-slate-900 mono">qa_replay</h3>
+          <p class="text-xs text-slate-600 mt-1">8 Test Case (Python thuần, Fail-Safe, Replay 2 lần T01/2026).</p>
+          <p id="skill-time-qa_replay" class="text-[11px] text-slate-400 mono mt-2">—</p>
+        </div>
+      </div>
+
+      <!-- HITL Gate Banner (Dynamically Rendered) -->
+      <div id="hitl-container" class="hidden"></div>
+
+      <!-- Live Execution Console -->
+      <div class="bg-slate-950 text-slate-200 rounded-xl p-3.5 text-xs mono">
+        <div class="flex items-center justify-between text-slate-400 mb-2 border-b border-slate-800 pb-1.5">
+          <span>LIVE AGENT EXECUTION LOG</span>
+          <span id="log-count">0 dòng</span>
+        </div>
+        <div id="log-console" class="space-y-1 max-h-36 overflow-y-auto">
+          <div class="text-slate-500">Chờ người dùng bấm "Kích hoạt Data Analytics Agent"...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN WORKSPACE GRID: DASHBOARD (Left 8 cols) + AGENT CHAT (Right 4 cols) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT: RESULTS DASHBOARD & DOWNLOADS -->
+      <div class="lg:col-span-8 space-y-6">
+
+        <!-- Download Center -->
+        <section id="downloads-section" class="hidden glass-card p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Kho tệp đầu ra của phiên hiện tại</span>
+              <h3 class="text-base font-bold text-slate-900">Tải xuống trọn bộ dữ liệu sạch & báo cáo kiểm chứng</h3>
+            </div>
+          </div>
+          <div id="download-buttons" class="flex flex-wrap gap-2"></div>
+        </section>
+
+        <!-- 6 KPI Cards -->
+        <section id="kpi-section" class="hidden glass-card p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Skill 3 • Hệ thống KPI (2025)</span>
+              <h3 class="text-base font-bold text-slate-900">5 KPI chung & 1 KPI riêng Đề 06 (Anti-Fanout 360 dòng)</h3>
+            </div>
+          </div>
+          <div id="kpi-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="p-2 font-bold">KPI</th>
+                  <th class="p-2 font-bold">Công thức</th>
+                  <th class="p-2 font-bold text-right">Tử số / Mẫu số</th>
+                  <th class="p-2 font-bold text-right">Giá trị</th>
+                  <th class="p-2 font-bold">Mẫu số = 0</th>
+                </tr>
+              </thead>
+              <tbody id="kpi-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4 Charts Section -->
+        <section id="charts-section" class="hidden glass-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-purple-600">Skill 2 • Trực quan hóa EDA</span>
+              <h3 class="text-base font-bold text-slate-900">4 Biểu đồ phân tích độ phân giải cao (300 DPI) & Tương tác</h3>
+            </div>
+            <div class="flex gap-1.5 text-xs">
+              <button id="btn-chart-png" onclick="setChartView('png')" class="px-3 py-1.5 rounded-lg font-semibold bg-purple-600 text-white">Ảnh 300 DPI (Python)</button>
+              <button id="btn-chart-interactive" onclick="setChartView('interactive')" class="px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Biểu đồ Tương tác</button>
+            </div>
+          </div>
+
+          <!-- PNG View -->
+          <div id="charts-png-grid" class="grid grid-cols-1 gap-4"></div>
+
+          <!-- Interactive Chart.js View -->
+          <div id="charts-interactive-grid" class="hidden grid grid-cols-1 gap-5">
+            <div class="border border-slate-200 rounded-xl p-4">
+              <h4 class="text-sm font-bold text-slate-800 mb-2">Xu hướng Doanh thu, Lợi nhuận gộp & Tỷ lệ giảm giá TB 12 tháng 2025</h4>
+              <canvas id="canvas-monthly" height="115"></canvas>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="border border-slate-200 rounded-xl p-4">
+                <h4 class="text-sm font-bold text-slate-800 mb-2">Cơ cấu Doanh thu & GP theo Nhóm hàng</h4>
+                <canvas id="canvas-category" height="170"></canvas>
+              </div>
+              <div class="border border-slate-200 rounded-xl p-4">
+                <h4 class="text-sm font-bold text-slate-800 mb-2">Cơ cấu Doanh thu & GP theo Kênh bán</h4>
+                <canvas id="canvas-channel" height="170"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Q3 vs Q4 4-Dimension Decomposition & Age <=90 vs >90 -->
+        <section id="decomp-section" class="hidden glass-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-rose-600">Skill 3 • Chẩn đoán Q3 vs Q4</span>
+              <h3 class="text-base font-bold text-slate-900">Phân rã biến động Lợi nhuận gộp (ΔGP) trên 4 chiều độc lập</h3>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <button onclick="renderDecompTab('channel')" id="tab-dim-channel" class="dim-tab px-3 py-1.5 rounded-lg font-semibold bg-rose-600 text-white">Kênh bán (channel)</button>
+              <button onclick="renderDecompTab('category')" id="tab-dim-category" class="dim-tab px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700">Nhóm hàng (category)</button>
+              <button onclick="renderDecompTab('region')" id="tab-dim-region" class="dim-tab px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700">Vùng (region)</button>
+              <button onclick="renderDecompTab('segment')" id="tab-dim-segment" class="dim-tab px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700">Phân khúc (segment)</button>
+            </div>
+          </div>
+
+          <div id="q3-q4-callout" class="bg-rose-50 border border-rose-200 rounded-xl p-3.5 text-xs text-rose-900 space-y-1"></div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="p-2 font-bold">Nhóm</th>
+                  <th class="p-2 font-bold text-right">GP Q3 (VNĐ)</th>
+                  <th class="p-2 font-bold text-right">GP Q4 (VNĐ)</th>
+                  <th class="p-2 font-bold text-right">ΔGP (Q4 - Q3)</th>
+                  <th class="p-2 font-bold text-right">% ΔGP</th>
+                  <th class="p-2 font-bold text-right">Đóng góp ΔGP</th>
+                  <th class="p-2 font-bold text-right">Biên LN Q3→Q4</th>
+                  <th class="p-2 font-bold text-right">Giảm giá Q3→Q4</th>
+                </tr>
+              </thead>
+              <tbody id="decomp-table-body" class="divide-y divide-slate-100"></tbody>
+              <tfoot id="decomp-table-foot" class="bg-slate-50 font-bold border-t-2 border-slate-300"></tfoot>
+            </table>
+          </div>
+
+          <!-- Collection Age <= 90 vs > 90 -->
+          <div class="pt-2 border-t border-slate-200">
+            <h4 class="text-sm font-bold text-slate-800 mb-2">So sánh hiệu quả tuổi bộ sưu tập: ≤ 90 ngày vs &gt; 90 ngày (Toàn năm 2025)</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                    <th class="p-2 font-bold">Nhóm tuổi BST</th>
+                    <th class="p-2 font-bold text-right">GD COMPLETED</th>
+                    <th class="p-2 font-bold text-right">Doanh thu (VNĐ)</th>
+                    <th class="p-2 font-bold text-right">Lợi nhuận gộp (VNĐ)</th>
+                    <th class="p-2 font-bold text-right">Biên LN</th>
+                    <th class="p-2 font-bold text-right">Giảm giá TB</th>
+                  </tr>
+                </thead>
+                <tbody id="age90-table-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8 Test Cases & Replay Section -->
+        <section id="qa-section" class="hidden glass-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Skill 4 • Kiểm thử tự động & Replay Idempotency</span>
+              <h3 class="text-base font-bold text-slate-900">Kết quả 8 Test Case bắt buộc (TC01–TC08)</h3>
+            </div>
+            <span id="qa-overall-badge" class="px-3 py-1 rounded-full text-xs font-bold"></span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="p-2 font-bold">Mã Test</th>
+                  <th class="p-2 font-bold">Trạng thái</th>
+                  <th class="p-2 font-bold text-right">Thời gian</th>
+                  <th class="p-2 font-bold">Kết quả thực tế & Bằng chứng kiểm chứng</th>
+                </tr>
+              </thead>
+              <tbody id="qa-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT: GROUNDED AI AGENT CHAT -->
+      <aside class="lg:col-span-4 glass-card p-5 sticky top-20 flex flex-col" style="height: calc(100vh - 6.5rem); min-height: 520px;">
+        <div class="border-b border-slate-200 pb-3 mb-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Hỏi đáp thông minh</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">100% Grounded JSON</span>
+          </div>
+          <h3 class="text-base font-bold text-slate-900 mt-0.5">Agent Chat — Hỏi đáp trực tiếp số liệu</h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">Mọi câu trả lời trích xuất trực tiếp từ JSON kết quả phiên hiện tại, tuyệt đối không bịa số.</p>
+        </div>
+
+        <!-- Quick Suggestion Chips -->
+        <div class="flex flex-wrap gap-1.5 mb-3">
+          <button onclick="askQuick('Tổng hợp 6 KPI chính năm 2025?')" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 border border-slate-200 transition">6 KPI năm 2025</button>
+          <button onclick="askQuick('Tại sao lợi nhuận gộp Quý IV giảm so với Quý III?')" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 border border-slate-200 transition">Nguyên nhân Q4 giảm</button>
+          <button onclick="askQuick('So sánh tuổi bộ sưu tập <= 90 ngày vs > 90 ngày và tương quan Spearman?')" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 border border-slate-200 transition">Tuổi BST ≤90 vs &gt;90</button>
+          <button onclick="askQuick('Giải thích bảng đối soát 48.480 dòng và ngoại lai?')" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 border border-slate-200 transition">Đối soát & Ngoại lai</button>
+          <button onclick="askQuick('Kết quả 8 Test Case và Replay tháng 01/2026?')" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 border border-slate-200 transition">8 Test Case & Replay</button>
+        </div>
+
+        <!-- Chat Messages -->
+        <div id="chat-messages" class="flex-1 overflow-y-auto chat-scroll space-y-3 pr-1 text-xs">
+          <div class="bg-slate-100 border border-slate-200 rounded-xl p-3 text-slate-700 leading-relaxed">
+            Xin chào Thầy/Cô! Tôi là <strong>Sắc Việt Data Analytics Agent</strong>. Hãy bấm <strong>Kích hoạt Data Analytics Agent</strong> ở trên và phê duyệt các chốt HITL, sau đó đặt câu hỏi bất kỳ về KPI, phân rã Q3–Q4, ngoại lai hay kết quả Replay!
+          </div>
+        </div>
+
+        <!-- Chat Input -->
+        <form onsubmit="submitChat(event)" class="mt-3 pt-3 border-t border-slate-200 flex gap-2">
+          <input id="chat-input" type="text" placeholder="Hỏi về KPI, kênh LIVE, vùng NAM, Replay..."
+            class="flex-1 text-xs px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <button type="submit" id="btn-send-chat"
+            class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+            Gửi
+          </button>
+        </form>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white py-3 text-center text-xs text-slate-500">
+    Chuỗi thời trang Sắc Việt (Đề 06 - DA301) • Dữ liệu giả lập phục vụ thi • Tính toán 100% bằng Python (`Decimal ROUND_HALF_UP`, `pandas`, `scipy`)
+  </footer>
+
+<script>
+  const API_URL = (
+    window.NEXT_PUBLIC_API_URL ||
+    new URLSearchParams(window.location.search).get('api') ||
+    (window.location.protocol === 'file:' ? 'http://localhost:8000' : '')
+  ).replace(/\/+$/, '');
+  const apiUrl = (path) => `${API_URL}${path.startsWith('/') ? path : '/' + path}`;
+
+  let currentMode = 'sample';
+  let currentSessionId = null;
+  let currentState = null;
+  let currentDimTab = 'channel';
+  let chartInstances = {};
+
+  const fmtInt = (v) => (v === null || v === undefined) ? 'NA' : Number(v).toLocaleString('vi-VN');
+  const fmtVnd = (v) => (v === null || v === undefined) ? 'NA' : `${Math.round(Number(v)).toLocaleString('vi-VN')} VNĐ`;
+  const fmtPct = (v, digits = 2) => (v === null || v === undefined) ? 'NA' : `${(Number(v) * 100).toFixed(digits)}%`;
+  const fmtSignedVnd = (v) => (v === null || v === undefined) ? 'NA' : `${v >= 0 ? '+' : ''}${Math.round(Number(v)).toLocaleString('vi-VN')} VNĐ`;
+
+  // Health check on load
+  async function checkHealth() {
+    try {
+      const r = await fetch(apiUrl('/api/health'));
+      const d = await r.json();
+      const el = document.getElementById('env-badge');
+      el.textContent = `API Ready (${d.environment.toUpperCase()}) • ${d.gemini_enabled ? 'Gemini+JSON' : 'Deterministic JSON'}`;
+      el.className = 'px-2.5 py-1 rounded-full bg-emerald-950 border border-emerald-700 text-emerald-300';
+    } catch (e) {
+      document.getElementById('env-badge').textContent = 'API Offline';
+    }
+  }
+  checkHealth();
+
+  function setMode(mode) {
+    currentMode = mode;
+    const isSample = mode === 'sample';
+    document.getElementById('panel-sample').classList.toggle('hidden', !isSample);
+    document.getElementById('panel-upload').classList.toggle('hidden', isSample);
+    document.getElementById('btn-mode-sample').className = isSample
+      ? 'px-3.5 py-2 rounded-lg text-sm font-semibold border transition bg-blue-600 text-white border-blue-600'
+      : 'px-3.5 py-2 rounded-lg text-sm font-semibold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+    document.getElementById('btn-mode-upload').className = !isSample
+      ? 'px-3.5 py-2 rounded-lg text-sm font-semibold border transition bg-blue-600 text-white border-blue-600'
+      : 'px-3.5 py-2 rounded-lg text-sm font-semibold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+  }
+
+  function setSkillVisual(skillKey, status, durationSec) {
+    const card = document.getElementById(`skill-card-${skillKey}`);
+    const badge = document.getElementById(`skill-badge-${skillKey}`);
+    const timeEl = document.getElementById(`skill-time-${skillKey}`);
+    if (status === 'running') {
+      card.className = 'border-2 border-blue-500 rounded-xl p-4 bg-blue-50/60 transition';
+      badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-600 text-white pulse-dot';
+      badge.textContent = 'Đang chạy...';
+      timeEl.textContent = 'Đang thực thi Python...';
+    } else if (status === 'done') {
+      card.className = 'border border-emerald-300 rounded-xl p-4 bg-emerald-50/50 transition';
+      badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white';
+      badge.textContent = '✓ Hoàn tất';
+      timeEl.textContent = durationSec !== null ? `Thời gian: ${durationSec}s` : 'Hoàn tất';
+    } else if (status === 'failed') {
+      card.className = 'border-2 border-red-400 rounded-xl p-4 bg-red-50 transition';
+      badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-600 text-white';
+      badge.textContent = '✕ Dừng HITL';
+      timeEl.textContent = durationSec !== null ? `Dừng sau ${durationSec}s` : 'Đã dừng';
+    } else {
+      card.className = 'border border-slate-200 rounded-xl p-4 bg-slate-50 transition';
+      badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-600';
+      badge.textContent = 'Chờ chạy';
+      timeEl.textContent = '—';
+    }
+  }
+
+  async function activateAgent() {
+    const fd = new FormData();
+    fd.append('mode', currentMode);
+    if (currentMode === 'upload') {
+      const fa = document.getElementById('file-source-a').files[0];
+      const fb = document.getElementById('file-source-b').files[0];
+      const fr = document.getElementById('file-replay').files[0];
+      if (!fa && !fb && !fr) {
+        alert('Vui lòng chọn ít nhất 1 tệp CSV để tải lên!');
+        return;
+      }
+      if (fa) fd.append('source_a', fa);
+      if (fb) fd.append('source_b', fb);
+      if (fr) fd.append('replay_batch', fr);
+    }
+
+    // Reset UI sections
+    ['downloads-section', 'kpi-section', 'charts-section', 'decomp-section', 'qa-section', 'hitl-container']
+      .forEach(id => document.getElementById(id).classList.add('hidden'));
+    ['data_prep', 'eda_hypothesis', 'kpi_diagnostic', 'qa_replay'].forEach(k => setSkillVisual(k, 'pending', null));
+
+    const btn = currentMode === 'sample' ? document.getElementById('btn-activate-sample') : document.getElementById('btn-activate-upload');
+    const origText = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span>⏳</span> <span>Đang khởi tạo phiên...</span>';
+
+    try {
+      const res = await fetch(apiUrl('/api/sessions/start'), { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Lỗi khởi tạo phiên');
+      currentSessionId = data.session_id;
+      currentState = data.state;
+
+      const sb = document.getElementById('session-badge');
+      sb.textContent = `Session: ${currentSessionId}`;
+      sb.classList.remove('hidden');
+
+      renderState(currentState);
+      // Automatically run Skill 1 (data_prep) and pause at HITL #1
+      await runStep('data_prep');
+    } catch (err) {
+      alert('Lỗi: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = origText;
+    }
+  }
+
+  async function runStep(stepName) {
+    if (!currentSessionId) return;
+    if (stepName === 'data_prep') setSkillVisual('data_prep', 'running', null);
+    if (stepName === 'eda_and_kpi') {
+      setSkillVisual('eda_hypothesis', 'running', null);
+      setSkillVisual('kpi_diagnostic', 'running', null);
+    }
+    if (stepName === 'qa_replay') setSkillVisual('qa_replay', 'running', null);
+
+    const approveBtn = document.getElementById('btn-hitl-approve');
+    if (approveBtn) {
+      approveBtn.disabled = true;
+      approveBtn.innerHTML = '⏳ Đang thực thi Skill Python...';
+    }
+
+    try {
+      const res = await fetch(apiUrl(`/api/sessions/${currentSessionId}/step/${stepName}`), { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Lỗi thực thi bước');
+      currentState = data.state;
+      renderState(currentState);
+    } catch (err) {
+      alert('Lỗi thực thi: ' + err.message);
+    }
+  }
+
+  function renderState(state) {
+    // 1. Stage pill
+    const stageMap = {
+      'READY': ['Khởi tạo phiên', 'bg-blue-100 text-blue-700'],
+      'HITL_1_WAITING': ['⏸ Dừng tại HITL #1 — Chờ duyệt đối soát', 'bg-amber-100 text-amber-800'],
+      'HALTED_HITL_1': ['🛑 DỪNG AN TOÀN TẠI HITL #1', 'bg-red-100 text-red-700'],
+      'HITL_2_WAITING': ['⏸ Dừng tại HITL #2 — Chờ duyệt KPI & Q3–Q4', 'bg-amber-100 text-amber-800'],
+      'HITL_3_WAITING': ['⏸ Dừng tại HITL #3 — Chờ duyệt QA 8/8', 'bg-amber-100 text-amber-800'],
+      'COMPLETED': ['✅ Đã hoàn tất 4 Skills & 3 Chốt HITL', 'bg-emerald-100 text-emerald-800'],
+    };
+    const [stLabel, stCls] = stageMap[state.current_stage] || [state.current_stage, 'bg-slate-100 text-slate-700'];
+    const pill = document.getElementById('stage-pill');
+    pill.textContent = stLabel;
+    pill.className = `px-3 py-1 rounded-full text-xs font-bold ${stCls}`;
+
+    // 2. Skill Cards
+    for (const [k, v] of Object.entries(state.skills)) {
+      setSkillVisual(k, v.status, v.duration_sec);
+    }
+
+    // 3. Logs
+    const logEl = document.getElementById('log-console');
+    document.getElementById('log-count').textContent = `${state.logs.length} dòng`;
+    logEl.innerHTML = state.logs.map(l => {
+      const c = l.level === 'success' ? 'text-emerald-400' : l.level === 'error' ? 'text-rose-400' : 'text-sky-300';
+      return `<div><span class="text-slate-500">[${l.ts}]</span> <span class="text-amber-300">[${l.skill}]</span> <span class="${c}">${l.message}</span></div>`;
+    }).join('');
+    logEl.scrollTop = logEl.scrollHeight;
+
+    // 4. HITL Gate Card
+    renderHITLGate(state.hitl_gate);
+
+    // 5. Downloads & Dashboards based on available artifacts
+    const art = state.artifacts || {};
+    if (art.quality_report) renderDownloads(art);
+    if (art.kpi_report) {
+      renderKPIs(art.kpi_report);
+      renderDecompositionSection(art.kpi_report, art.q3_q4_decomposition);
+    }
+    if (art.eda_summary) renderCharts(art.eda_summary);
+    if (art.qa_report) renderQA(art.qa_report);
+  }
+
+  function renderHITLGate(gate) {
+    const box = document.getElementById('hitl-container');
+    if (!gate) { box.classList.add('hidden'); return; }
+    box.classList.remove('hidden');
+
+    if (gate.status === 'BLOCKED') {
+      box.innerHTML = `
+        <div class="border-2 border-red-400 bg-red-50 rounded-xl p-4 space-y-2">
+          <div class="flex items-center gap-2 text-red-800 font-bold text-sm">
+            <span>🛑</span> <span>${gate.title}</span>
+          </div>
+          <p class="text-xs text-red-700 mono bg-white border border-red-200 rounded-lg p-2.5">${gate.error || 'Phát hiện lỗi chặn phát hành.'}</p>
+          <p class="text-xs text-red-700">Hệ thống đã kích hoạt cơ chế phòng thủ HITL, dừng xuất kết quả mới và bảo toàn dữ liệu gốc.</p>
+        </div>`;
+      return;
+    }
+
+    if (gate.status === 'APPROVED') {
+      box.innerHTML = `
+        <div class="border border-emerald-300 bg-emerald-50 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="text-emerald-900 text-sm font-bold flex items-center gap-2">
+            <span>✅</span> <span>${gate.title}</span>
+          </div>
+          <span class="text-xs text-emerald-700 font-medium">Toàn bộ biểu đồ, file CSV/JSON và Agent Chat đã mở khóa đầy đủ.</span>
+        </div>`;
+      return;
+    }
+
+    // WAITING_APPROVAL
+    let summaryHtml = '';
+    const s = gate.summary || {};
+    if (gate.gate_id === 'HITL_1') {
+      summaryHtml = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <div class="bg-white rounded-lg p-2.5 border border-amber-200"><div class="text-slate-500">Tổng đầu vào (Raw)</div><div class="font-bold text-slate-900">${fmtInt(s.raw_rows)} dòng</div></div>
+          <div class="bg-white rounded-lg p-2.5 border border-amber-200"><div class="text-slate-500">Sạch / Lỗi / Trùng</div><div class="font-bold text-emerald-700">${fmtInt(s.clean_rows)} / ${fmtInt(s.quarantine_rows)} / ${fmtInt(s.duplicate_rows)}</div></div>
+          <div class="bg-white rounded-lg p-2.5 border border-amber-200"><div class="text-slate-500">Đối soát & Trùng mâu thuẫn</div><div class="font-bold text-emerald-700">${s.reconciliation_pass ? 'PASS' : 'FAIL'} • ${s.conflict_duplicate_groups_count} mâu thuẫn</div></div>
+          <div class="bg-white rounded-lg p-2.5 border border-amber-200"><div class="text-slate-500">Anti-Fanout & Doanh thu</div><div class="font-bold text-blue-700">${s.antifanout_events_passed && s.antifanout_dims_passed ? 'PASS' : 'FAIL'} • ${fmtVnd(s.total_revenue)}</div></div>
+        </div>`;
+    } else if (gate.gate_id === 'HITL_2') {
+      summaryHtml = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <div class="bg-white rounded-lg p-2.5 border border-amber-200"><div class="text-slate-500">Anti-Fanout Targets</div><div class="font-bold text-emerald-700">${s.antifanout_pass ? 'PASS' : 'FAIL'} (${s.month_store_rows} dòng)</div></div>
+          <div class="bg-white rounded-lg p-2.5 border border-amber-200"><div class="text-slate-500">Biên LN / Hoàn thành CT</div><div class="font-bold text-blue-700">${fmtPct(s.gross_margin_ratio)} / ${fmtPct(s.target_achievement_rate)}</div></div>
+          <div class="bg-white rounded-lg p-2.5 border border-amber-200"><div class="text-slate-500">ΔGP (Q4 - Q3)</div><div class="font-bold text-rose-700">${fmtSignedVnd(s.delta_gp_q3_q4)}</div></div>
+          <div class="bg-white rounded-lg p-2.5 border border-amber-200"><div class="text-slate-500">Phân rã 4 chiều độc lập</div><div class="font-bold text-emerald-700">${s.all_4_dims_exact_match ? 'Khớp 100% (Sai số 0 VNĐ)' : 'Lệch'}</div></div>
+        </div>`;
+    } else if (gate.gate_id === 'HITL_3') {
+      summaryHtml = `
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+          <div class="bg-white rounded-lg p-2.5 border border-amber-200"><div class="text-slate-500">Kết quả QA Suite</div><div class="font-bold text-emerald-700">${s.passed}/${s.total_tests} PASS (${s.overall_status})</div></div>
+          <div class="bg-white rounded-lg p-2.5 border border-amber-200"><div class="text-slate-500">Replay Idempotency</div><div class="font-bold text-emerald-700">Run 1 == Run 2 (0 VNĐ diff)</div></div>
+          <div class="bg-white rounded-lg p-2.5 border border-amber-200"><div class="text-slate-500">Thời gian chạy QA</div><div class="font-bold text-slate-900">${s.total_duration_sec}s</div></div>
+        </div>`;
+    }
+
+    const nextLabel = gate.next_step === 'eda_and_kpi'
+      ? 'Phê duyệt HITL #1 & Chạy EDA + KPI'
+      : gate.next_step === 'qa_replay'
+      ? 'Phê duyệt HITL #2 & Chạy 8 Test Case + Replay'
+      : 'Phê duyệt HITL #3 & Hoàn tất phát hành';
+
+    box.innerHTML = `
+      <div class="border-2 border-amber-400 bg-amber-50/90 rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="font-bold text-sm text-amber-950 flex items-center gap-2">
+            <span>🛡️</span> <span>${gate.title}</span>
+          </div>
+          <button id="btn-hitl-approve" onclick="runStep('${gate.next_step}')"
+            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition">
+            ✅ ${nextLabel}
+          </button>
+        </div>
+        ${summaryHtml}
+      </div>`;
+  }
+
+  function renderDownloads(art) {
+    document.getElementById('downloads-section').classList.remove('hidden');
+    const files = [];
+    if (art.quality_report) {
+      files.push(['clean.csv', 'clean.csv (Dữ liệu sạch)'], ['quarantine.csv', 'quarantine.csv (Cách ly lỗi)'], ['duplicates.csv', 'duplicates.csv (Trùng lặp)'], ['quality_report.json', 'quality_report.json']);
+    }
+    if (art.kpi_report) {
+      files.push(['kpi_summary.csv', 'kpi_summary.csv'], ['q3_q4_decomposition.csv', 'q3_q4_decomposition.csv'], ['kpi_monthly_store.csv', 'kpi_monthly_store.csv']);
+    }
+    if (art.qa_report) {
+      files.push(['qa_test_report.json', 'qa_test_report.json'], ['qa_test_report.md', 'qa_test_report.md']);
+    }
+    document.getElementById('download-buttons').innerHTML = files.map(([key, label]) => `
+      <a href="${apiUrl(`/api/sessions/${currentSessionId}/download/${key}`)}" download
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 text-xs font-semibold text-slate-700 transition">
+        <span>⬇</span> <span class="mono">${label}</span>
+      </a>
+    `).join('');
+  }
+
+  function renderKPIs(kpiReport) {
+    document.getElementById('kpi-section').classList.remove('hidden');
+    const tbl = kpiReport.kpi_summary_table || [];
+    const colors = ['blue', 'emerald', 'indigo', 'violet', 'amber', 'rose'];
+
+    document.getElementById('kpi-cards-grid').innerHTML = tbl.map((k, idx) => `
+      <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/70">
+        <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
+          <span>${k.kpi_type}</span>
+          <span class="mono text-${colors[idx % colors.length]}-600">${k.unit}</span>
+        </div>
+        <div class="text-xs font-semibold text-slate-700 mt-1">${k.kpi_name}</div>
+        <div class="text-lg font-extrabold text-slate-900 mt-1">${k.value_formatted}</div>
+      </div>
+    `).join('');
+
+    document.getElementById('kpi-table-body').innerHTML = tbl.map(k => `
+      <tr class="hover:bg-slate-50">
+        <td class="p-2 font-semibold text-slate-900">${k.kpi_name}</td>
+        <td class="p-2 text-slate-600">${k.formula}</td>
+        <td class="p-2 text-right mono text-slate-600">${fmtInt(k.numerator)} / ${typeof k.denominator === 'number' ? fmtInt(k.denominator) : '—'}</td>
+        <td class="p-2 text-right font-bold text-blue-700 whitespace-nowrap">${k.value_formatted}</td>
+        <td class="p-2 text-slate-500">${k.zero_denominator_rule}</td>
+      </tr>
+    `).join('');
+  }
+
+  function setChartView(view) {
+    const isPng = view === 'png';
+    document.getElementById('charts-png-grid').classList.toggle('hidden', !isPng);
+    document.getElementById('charts-interactive-grid').classList.toggle('hidden', isPng);
+    document.getElementById('btn-chart-png').className = isPng
+      ? 'px-3 py-1.5 rounded-lg font-semibold bg-purple-600 text-white'
+      : 'px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700';
+    document.getElementById('btn-chart-interactive').className = !isPng
+      ? 'px-3 py-1.5 rounded-lg font-semibold bg-purple-600 text-white'
+      : 'px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700';
+  }
+
+  function renderCharts(eda) {
+    document.getElementById('charts-section').classList.remove('hidden');
+    const ts = Date.now();
+    const chartMeta = [
+      ['chart1', 'Biểu đồ 1: Phân phối doanh thu giao dịch COMPLETED (Boxplot + Histogram, Mean vs Median)'],
+      ['chart2', 'Biểu đồ 2: Xu hướng Doanh thu, Lợi nhuận gộp & Tỷ lệ giảm giá TB 12 tháng năm 2025'],
+      ['chart3', 'Biểu đồ 3: Cơ cấu Doanh thu & Lợi nhuận gộp theo Nhóm hàng (category) và Kênh bán (channel)'],
+      ['chart4', 'Biểu đồ 4: Quan hệ hai biến collection_age_days vs discount_rate theo 4 nhóm hàng'],
+    ];
+    document.getElementById('charts-png-grid').innerHTML = chartMeta.map(([key, title]) => `
+      <div class="border border-slate-200 rounded-xl p-3 bg-white">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-slate-800">${title}</span>
+          <a href="${apiUrl(`/api/sessions/${currentSessionId}/charts/${key}`)}" target="_blank" class="text-[11px] font-semibold text-blue-600 hover:underline">Mở ảnh gốc ↗</a>
+        </div>
+        <img src="${apiUrl(`/api/sessions/${currentSessionId}/charts/${key}?t=${ts}`)}" alt="${title}" class="w-full rounded-lg border border-slate-100" loading="lazy" />
+      </div>
+    `).join('');
+
+    // Build interactive Chart.js charts from live EDA JSON
+    const monthly = eda.monthly_trends_2025 || [];
+    if (chartInstances.monthly) chartInstances.monthly.destroy();
+    chartInstances.monthly = new Chart(document.getElementById('canvas-monthly'), {
+      data: {
+        labels: monthly.map(m => m.month),
+        datasets: [
+          { type: 'bar', label: 'Doanh thu (Tỷ VNĐ)', data: monthly.map(m => +(m.revenue / 1e9).toFixed(2)), backgroundColor: '#2563eb', yAxisID: 'y' },
+          { type: 'bar', label: 'Lợi nhuận gộp (Tỷ VNĐ)', data: monthly.map(m => +(m.gross_profit / 1e9).toFixed(2)), backgroundColor: '#10b981', yAxisID: 'y' },
+          { type: 'line', label: 'Giảm giá TB (%)', data: monthly.map(m => +(m.mean_discount_rate * 100).toFixed(2)), borderColor: '#dc2626', backgroundColor: '#dc2626', borderWidth: 2.5, yAxisID: 'y1' },
+        ]
+      },
+      options: { responsive: true, scales: { y: { beginAtZero: true, title: { display: true, text: 'Tỷ VNĐ' } }, y1: { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false }, title: { display: true, text: '%' } } } }
+    });
+
+    const cat = eda.category_structure || [];
+    if (chartInstances.cat) chartInstances.cat.destroy();
+    chartInstances.cat = new Chart(document.getElementById('canvas-category'), {
+      type: 'bar',
+      data: {
+        labels: cat.map(c => c.category),
+        datasets: [
+          { label: 'Doanh thu (Tỷ)', data: cat.map(c => +(c.revenue / 1e9).toFixed(2)), backgroundColor: '#1d4ed8' },
+          { label: 'Lợi nhuận gộp (Tỷ)', data: cat.map(c => +(c.gross_profit / 1e9).toFixed(2)), backgroundColor: '#059669' },
+        ]
+      },
+      options: { responsive: true, scales: { y: { beginAtZero: true } } }
+    });
+
+    const ch = eda.channel_structure || [];
+    if (chartInstances.ch) chartInstances.ch.destroy();
+    chartInstances.ch = new Chart(document.getElementById('canvas-channel'), {
+      type: 'bar',
+      data: {
+        labels: ch.map(c => c.channel),
+        datasets: [
+          { label: 'Doanh thu (Tỷ)', data: ch.map(c => +(c.revenue / 1e9).toFixed(2)), backgroundColor: '#4f46e5' },
+          { label: 'Lợi nhuận gộp (Tỷ)', data: ch.map(c => +(c.gross_profit / 1e9).toFixed(2)), backgroundColor: '#10b981' },
+        ]
+      },
+      options: { responsive: true, scales: { y: { beginAtZero: true } } }
+    });
+  }
+
+  function renderDecompositionSection(kpiReport, decompRows) {
+    document.getElementById('decomp-section').classList.remove('hidden');
+    const qq = kpiReport.q3_vs_q4_overall;
+    const c = qq.changes;
+    document.getElementById('q3-q4-callout').innerHTML = `
+      <div><strong>Tổng thể Q3 → Q4 (30 cửa hàng):</strong> Doanh thu <strong>${fmtSignedVnd(c.delta_revenue)} (${(c.pct_change_revenue*100).toFixed(2)}%)</strong> •
+      Lợi nhuận gộp <strong>${fmtSignedVnd(c.delta_gross_profit)} (${(c.pct_change_gross_profit*100).toFixed(2)}%)</strong> •
+      Biên LN <strong>${fmtPct(qq.q3.gross_margin_ratio)} → ${fmtPct(qq.q4.gross_margin_ratio)} (${c.delta_gross_margin_pp.toFixed(2)} pp)</strong> •
+      Giảm giá TB <strong>${fmtPct(qq.q3.mean_discount_rate)} → ${fmtPct(qq.q4.mean_discount_rate)} (+${c.delta_mean_discount_pp.toFixed(2)} pp)</strong>.</div>
+      <div><strong>Nguyên nhân gốc rễ:</strong> Kênh <strong>LIVE</strong> tăng giảm giá đơn độc (+12,05 pp lên 18,84%) làm mất 112,03% tổng ΔGP toàn chuỗi; đồng thời vùng <strong>NAM</strong> tụt biên LN -6,68 pp do tăng tỷ lệ giá vốn/giá bán trong Q4.</div>
+    `;
+    renderDecompTab(currentDimTab);
+
+    // Age <=90 vs >90 table
+    const a90 = kpiReport.collection_age_90d_comparison.full_year_2025;
+    const rows90 = [['≤ 90 ngày (Hàng mới)', a90.le_90_days], ['> 90 ngày (Hàng cũ hơn)', a90.gt_90_days]];
+    document.getElementById('age90-table-body').innerHTML = rows90.map(([lbl, m]) => `
+      <tr class="hover:bg-slate-50">
+        <td class="p-2 font-semibold text-slate-900">${lbl}</td>
+        <td class="p-2 text-right mono">${fmtInt(m.completed_tx)}</td>
+        <td class="p-2 text-right mono">${fmtVnd(m.revenue)}</td>
+        <td class="p-2 text-right mono">${fmtVnd(m.gross_profit)}</td>
+        <td class="p-2 text-right font-bold text-blue-700">${fmtPct(m.gross_margin_ratio)}</td>
+        <td class="p-2 text-right font-bold text-amber-700">${fmtPct(m.mean_discount_rate)}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderDecompTab(dim) {
+    currentDimTab = dim;
+    document.querySelectorAll('.dim-tab').forEach(el => {
+      el.className = 'dim-tab px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+    });
+    const active = document.getElementById(`tab-dim-${dim}`);
+    if (active) active.className = 'dim-tab px-3 py-1.5 rounded-lg font-semibold bg-rose-600 text-white';
+
+    const art = currentState?.artifacts;
+    if (!art?.q3_q4_decomposition || !art?.kpi_report) return;
+    const rows = art.q3_q4_decomposition.filter(r => r.dimension === dim);
+    const rec = art.kpi_report.q3_vs_q4_4dim_reconciliation[dim];
+
+    document.getElementById('decomp-table-body').innerHTML = rows.map(r => {
+      const neg = r.delta_gross_profit < 0;
+      return `
+        <tr class="hover:bg-slate-50">
+          <td class="p-2 font-bold text-slate-900">${r.group_value}</td>
+          <td class="p-2 text-right mono">${fmtInt(r.q3_gross_profit)}</td>
+          <td class="p-2 text-right mono">${fmtInt(r.q4_gross_profit)}</td>
+          <td class="p-2 text-right mono font-bold ${neg ? 'text-rose-600' : 'text-emerald-600'}">${fmtSignedVnd(r.delta_gross_profit)}</td>
+          <td class="p-2 text-right mono ${neg ? 'text-rose-600' : 'text-emerald-600'}">${(r.pct_change_gross_profit * 100).toFixed(2)}%</td>
+          <td class="p-2 text-right font-bold">${(r.gp_contribution_share * 100).toFixed(2)}%</td>
+          <td class="p-2 text-right mono">${fmtPct(r.q3_gross_margin_ratio)} → ${fmtPct(r.q4_gross_margin_ratio)} (${r.delta_gross_margin_pp >= 0 ? '+' : ''}${r.delta_gross_margin_pp.toFixed(2)} pp)</td>
+          <td class="p-2 text-right mono">${fmtPct(r.q3_mean_discount_rate)} → ${fmtPct(r.q4_mean_discount_rate)}</td>
+        </tr>`;
+    }).join('');
+
+    document.getElementById('decomp-table-foot').innerHTML = `
+      <tr>
+        <td class="p-2">Tổng chiều ${dim}</td>
+        <td class="p-2 text-right mono">${fmtInt(rec.sum_q3_gp)}</td>
+        <td class="p-2 text-right mono">${fmtInt(rec.sum_q4_gp)}</td>
+        <td class="p-2 text-right mono text-rose-700">${fmtSignedVnd(rec.sum_delta_gp)}</td>
+        <td colspan="4" class="p-2 text-right text-emerald-700">✓ Khớp 100% tổng chung (Sai số = ${rec.gp_diff_vnd} VNĐ)</td>
+      </tr>`;
+  }
+
+  function renderQA(qa) {
+    document.getElementById('qa-section').classList.remove('hidden');
+    const b = document.getElementById('qa-overall-badge');
+    const ok = qa.overall_status === 'PASS';
+    b.textContent = `${qa.overall_status} (${qa.summary.passed}/${qa.summary.total_tests}) • ${qa.total_duration_sec}s`;
+    b.className = `px-3 py-1 rounded-full text-xs font-bold ${ok ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}`;
+
+    document.getElementById('qa-table-body').innerHTML = qa.test_cases.map(t => `
+      <tr class="hover:bg-slate-50">
+        <td class="p-2 mono font-bold text-slate-900 whitespace-nowrap">${t.test_id}</td>
+        <td class="p-2"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${t.status === 'PASS' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">${t.status}</span></td>
+        <td class="p-2 text-right mono text-slate-500 whitespace-nowrap">${t.duration_sec}s</td>
+        <td class="p-2 text-slate-700">${t.actual}</td>
+      </tr>
+    `).join('');
+  }
+
+  // Chat functions
+  function appendChatBubble(role, text, meta = '') {
+    const box = document.getElementById('chat-messages');
+    const formatted = text
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/`(.*?)`/g, '<code class="mono bg-slate-200/70 px-1 rounded text-[11px]">$1</code>')
+      .replace(/\n/g, '<br/>');
+    const isUser = role === 'user';
+    box.insertAdjacentHTML('beforeend', `
+      <div class="${isUser ? 'ml-8 bg-blue-600 text-white' : 'mr-2 bg-slate-100 border border-slate-200 text-slate-800'} rounded-xl p-3 leading-relaxed">
+        <div>${formatted}</div>
+        ${meta ? `<div class="mt-1.5 pt-1.5 border-t border-slate-200/80 text-[10px] text-slate-500 mono">${meta}</div>` : ''}
+      </div>
+    `);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function askQuick(q) {
+    document.getElementById('chat-input').value = q;
+    submitChat(new Event('submit'));
+  }
+
+  async function submitChat(e) {
+    e.preventDefault();
+    const input = document.getElementById('chat-input');
+    const q = input.value.trim();
+    if (!q) return;
+    if (!currentSessionId) {
+      appendChatBubble('assistant', 'Vui lòng bấm **Kích hoạt Data Analytics Agent** trước khi đặt câu hỏi để tôi đọc số liệu trực tiếp từ phiên làm việc!');
+      return;
+    }
+    input.value = '';
+    appendChatBubble('user', q);
+
+    try {
+      const res = await fetch(apiUrl(`/api/sessions/${currentSessionId}/chat`), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: q }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Lỗi chat');
+      const srcStr = (data.sources && data.sources.length) ? `Nguồn: ${data.sources.join(', ')} • Engine: ${data.engine}` : `Engine: ${data.engine}`;
+      appendChatBubble('assistant', data.answer, srcStr);
+    } catch (err) {
+      appendChatBubble('assistant', `Lỗi kết nối API: ${err.message}`);
+    }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+[
+  {
+    "hypothesis_id": "H1",
+    "title": "Chính sách giảm giá hiện tại không gắn với tuổi bộ sưu tập (giảm giá tràn lan lên cả hàng mới), trực tiếp làm xói mòn biên lợi nhuận gộp",
+    "verifiable_statement": "Giảm giá (discount_rate) tại Sắc Việt không tập trung vào nhóm hàng tồn cũ (collection_age_days cao) mà phân bổ gần như đồng đều ở mọi độ tuổi bộ sưu tập (Spearman ρ ≈ +0,0037, p = 0,460; nhóm 0–60 ngày vẫn giảm TB 7,76% tương đương nhóm >270 ngày là 7,73%). Vì discount_rate tương quan âm rất mạnh với gross_margin từng giao dịch (Spearman ρ = -0,8525, p < 0,001), việc tăng giảm giá không chọn lọc theo tuổi bộ sưu tập sẽ làm giảm mạnh lợi nhuận gộp mà không tối ưu giải phóng hàng tồn cũ.",
+    "preliminary_evidence": {
+      "spearman_age_vs_discount": 0.003706996897731116,
+      "spearman_age_vs_discount_p": 0.4597023707832354,
+      "kruskal_age_bands_discount_stat": 10.207369111787989,
+      "kruskal_age_bands_discount_p": 0.03707575817110319,
+      "spearman_discount_vs_gross_margin": -0.8525151303167221
+    },
+    "how_to_verify_in_task4": "Phân rã biến động doanh thu và lợi nhuận gộp Q3 vs Q4 theo dải giảm giá và dải tuổi bộ sưu tập; kiểm tra xem mức sụt giảm lợi nhuận gộp Q4 có xảy ra đồng loạt trên cả hàng mới (<=120 ngày) lẫn hàng cũ (>180 ngày) hay không."
+  },
+  {
+    "hypothesis_id": "H2",
+    "title": "Cú sốc tăng giảm giá trong Quý IV tập trung theo kênh bán (đặc biệt LIVE) và lan đều các nhóm hàng là nguyên nhân chính kéo tụt lợi nhuận gộp Q4",
+    "verifiable_statement": "Trong khi cơ cấu nhóm hàng (TOP, BOTTOM, DRESS, ACCESSORY) có mức giảm giá (~7,68%–7,77%, Kruskal p = 0,492) và biên lợi nhuận (~47,36%–47,72%, p = 0,740) rất cân bằng, sự phân hóa lớn nhất lại nằm ở kênh bán (LIVE giảm TB 9,56%, biên LN 46,41% so với WEB 6,84%/48,17% và STORE 6,85%/48,04%; Kruskal p < 1e-135) và thời điểm Q4 (giảm giá TB nhảy vọt từ 6,92% ở Q3 lên 10,47% ở Q4, Mann-Whitney p < 1e-239 trong khi tuổi BST không đổi, p = 0,322). Đợt tăng giảm giá Q4 khiến lợi nhuận gộp Q4 giảm sâu dù sản lượng tăng.",
+    "preliminary_evidence": {
+      "kruskal_category_discount_stat": 2.4082383890495094,
+      "kruskal_category_discount_p": 0.4921028916851937,
+      "kruskal_category_gm_stat": 1.2522830483872012,
+      "kruskal_category_gm_p": 0.7404938888924502,
+      "kruskal_channel_discount_stat": 1148.1804021236371,
+      "kruskal_channel_discount_p": 4.740166144584963e-250,
+      "kruskal_channel_gm_stat": 623.1569216899529,
+      "kruskal_channel_gm_p": 4.821628828563011e-136,
+      "q3_mean_discount": 0.06917675064471336,
+      "q4_mean_discount": 0.10472389454017024,
+      "mw_q3_q4_discount_p": 8.603238180080011e-240,
+      "q3_mean_age": 198.0791509621107,
+      "q4_mean_age": 199.71517542038615,
+      "mw_q3_q4_age_p": 0.32158693187464626
+    },
+    "how_to_verify_in_task4": "Thực hiện phân rã đóng góp Q4 - Q3 độc lập theo từng chiều channel, category, region, segment và store_id; định lượng phần đóng góp của kênh LIVE, từng nhóm hàng và từng cửa hàng vào chênh lệch doanh thu, lợi nhuận gộp và tỷ lệ đổi hàng (EXCHANGE_REQUEST)."
+  }
+]

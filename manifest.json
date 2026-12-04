@@ -1,0 +1,56 @@
+[
+  {
+    "file": "context.csv",
+    "rows": 360,
+    "sha256": "a9c24f746d0f2d540a330283a232ab0242d4c4e908c1edc124b63cc90077cf08",
+    "bytes": 6917
+  },
+  {
+    "file": "events.csv",
+    "rows": 71977,
+    "sha256": "cf5aa4b4a4974447319c9c500fb0cf6f02222ecf03a5037983e74d0e8c02b232",
+    "bytes": 3958792
+  },
+  {
+    "file": "items.csv",
+    "rows": 120,
+    "sha256": "c9542ed5f130b98a7b515fb1b29b3551cb80fa06c58a8dfba6353ad157d4f2d3",
+    "bytes": 5081
+  },
+  {
+    "file": "parties.csv",
+    "rows": 6000,
+    "sha256": "f83eee1e2e4cc9901c4129f7cfe4b24074e810499eee2e1e44cfd3d898db709d",
+    "bytes": 90024
+  },
+  {
+    "file": "replay_batch.csv",
+    "rows": 1050,
+    "sha256": "8ea577b12829c8769b353374bf78bd75cef232860f8c8aced584e747e1890b9f",
+    "bytes": 83199
+  },
+  {
+    "file": "source_A.csv",
+    "rows": 24000,
+    "sha256": "eb2594207fd9680e2835fbe89df5c833c637ab9f62a3aebe06bc96fdc31b39c1",
+    "bytes": 1904876
+  },
+  {
+    "file": "source_B.csv",
+    "rows": 24480,
+    "sha256": "8b743e777a55e3e9a0caf8e965daad9b6ce52b2acb0b38c720ac4c064563706f",
+    "bytes": 1933220
+  },
+  {
+    "file": "targets.csv",
+    "rows": 360,
+    "sha256": "39c687b5023b8f89624cc15595976d0a3aa38c663d836677c85f2bc2eae1c4a4",
+    "bytes": 8674
+  },
+  {
+    "file": "units.csv",
+    "rows": 30,
+    "sha256": "3f2cb63388ff02a49d09e2ad428bc7be92f68f2276449446b0d5192c5a076cdd",
+    "bytes": 800
+  }
+]

@@ -1,0 +1,263 @@
+{
+  "run_timestamp": "2026-12-04T14:43:43",
+  "data_dir": "C:\\Users\\Admin\\Downloads\\DA301_GK",
+  "output_dir": "C:\\Users\\Admin\\Downloads\\DA301_GK\\output",
+  "manifest_verification": {
+    "all_passed": true,
+    "files_checked": 9,
+    "files_passed": 9,
+    "details": [
+      {
+        "file": "context.csv",
+        "exists": true,
+        "expected_rows": 360,
+        "actual_rows": 360,
+        "rows_match": true,
+        "expected_bytes": 6917,
+        "actual_bytes": 6917,
+        "bytes_match": true,
+        "expected_sha256": "a9c24f746d0f2d540a330283a232ab0242d4c4e908c1edc124b63cc90077cf08",
+        "actual_sha256": "a9c24f746d0f2d540a330283a232ab0242d4c4e908c1edc124b63cc90077cf08",
+        "sha256_match": true,
+        "passed": true
+      },
+      {
+        "file": "events.csv",
+        "exists": true,
+        "expected_rows": 71977,
+        "actual_rows": 71977,
+        "rows_match": true,
+        "expected_bytes": 3958792,
+        "actual_bytes": 3958792,
+        "bytes_match": true,
+        "expected_sha256": "cf5aa4b4a4974447319c9c500fb0cf6f02222ecf03a5037983e74d0e8c02b232",
+        "actual_sha256": "cf5aa4b4a4974447319c9c500fb0cf6f02222ecf03a5037983e74d0e8c02b232",
+        "sha256_match": true,
+        "passed": true
+      },
+      {
+        "file": "items.csv",
+        "exists": true,
+        "expected_rows": 120,
+        "actual_rows": 120,
+        "rows_match": true,
+        "expected_bytes": 5081,
+        "actual_bytes": 5081,
+        "bytes_match": true,
+        "expected_sha256": "c9542ed5f130b98a7b515fb1b29b3551cb80fa06c58a8dfba6353ad157d4f2d3",
+        "actual_sha256": "c9542ed5f130b98a7b515fb1b29b3551cb80fa06c58a8dfba6353ad157d4f2d3",
+        "sha256_match": true,
+        "passed": true
+      },
+      {
+        "file": "parties.csv",
+        "exists": true,
+        "expected_rows": 6000,
+        "actual_rows": 6000,
+        "rows_match": true,
+        "expected_bytes": 90024,
+        "actual_bytes": 90024,
+        "bytes_match": true,
+        "expected_sha256": "f83eee1e2e4cc9901c4129f7cfe4b24074e810499eee2e1e44cfd3d898db709d",
+        "actual_sha256": "f83eee1e2e4cc9901c4129f7cfe4b24074e810499eee2e1e44cfd3d898db709d",
+        "sha256_match": true,
+        "passed": true
+      },
+      {
+        "file": "replay_batch.csv",
+        "exists": true,
+        "expected_rows": 1050,
+        "actual_rows": 1050,
+        "rows_match": true,
+        "expected_bytes": 83199,
+        "actual_bytes": 83199,
+        "bytes_match": true,
+        "expected_sha256": "8ea577b12829c8769b353374bf78bd75cef232860f8c8aced584e747e1890b9f",
+        "actual_sha256": "8ea577b12829c8769b353374bf78bd75cef232860f8c8aced584e747e1890b9f",
+        "sha256_match": true,
+        "passed": true
+      },
+      {
+        "file": "source_A.csv",
+        "exists": true,
+        "expected_rows": 24000,
+        "actual_rows": 24000,
+        "rows_match": true,
+        "expected_bytes": 1904876,
+        "actual_bytes": 1904876,
+        "bytes_match": true,
+        "expected_sha256": "eb2594207fd9680e2835fbe89df5c833c637ab9f62a3aebe06bc96fdc31b39c1",
+        "actual_sha256": "eb2594207fd9680e2835fbe89df5c833c637ab9f62a3aebe06bc96fdc31b39c1",
+        "sha256_match": true,
+        "passed": true
+      },
+      {
+        "file": "source_B.csv",
+        "exists": true,
+        "expected_rows": 24480,
+        "actual_rows": 24480,
+        "rows_match": true,
+        "expected_bytes": 1933220,
+        "actual_bytes": 1933220,
+        "bytes_match": true,
+        "expected_sha256": "8b743e777a55e3e9a0caf8e965daad9b6ce52b2acb0b38c720ac4c064563706f",
+        "actual_sha256": "8b743e777a55e3e9a0caf8e965daad9b6ce52b2acb0b38c720ac4c064563706f",
+        "sha256_match": true,
+        "passed": true
+      },
+      {
+        "file": "targets.csv",
+        "exists": true,
+        "expected_rows": 360,
+        "actual_rows": 360,
+        "rows_match": true,
+        "expected_bytes": 8674,
+        "actual_bytes": 8674,
+        "bytes_match": true,
+        "expected_sha256": "39c687b5023b8f89624cc15595976d0a3aa38c663d836677c85f2bc2eae1c4a4",
+        "actual_sha256": "39c687b5023b8f89624cc15595976d0a3aa38c663d836677c85f2bc2eae1c4a4",
+        "sha256_match": true,
+        "passed": true
+      },
+      {
+        "file": "units.csv",
+        "exists": true,
+        "expected_rows": 30,
+        "actual_rows": 30,
+        "rows_match": true,
+        "expected_bytes": 800,
+        "actual_bytes": 800,
+        "bytes_match": true,
+        "expected_sha256": "3f2cb63388ff02a49d09e2ad428bc7be92f68f2276449446b0d5192c5a076cdd",
+        "actual_sha256": "3f2cb63388ff02a49d09e2ad428bc7be92f68f2276449446b0d5192c5a076cdd",
+        "sha256_match": true,
+        "passed": true
+      }
+    ]
+  },
+  "dimension_pk_checks": {
+    "units_store_id_unique": true,
+    "units_rows": 30,
+    "items_sku_id_unique": true,
+    "items_rows": 120,
+    "parties_customer_id_unique": true,
+    "parties_rows": 6000
+  },
+  "reconciliation": {
+    "source_row_counts": {
+      "source_A.csv": 24000,
+      "source_B.csv": 24480
+    },
+    "raw_rows": 48480,
+    "raw_unique_record_ids": 48000,
+    "clean_rows": 45120,
+    "clean_unique_record_ids": 45120,
+    "quarantine_rows": 2880,
+    "duplicate_rows": 480,
+    "conflict_duplicate_groups_count": 0,
+    "reconciliation_formula": "48480 == 45120 + 2880 + 480",
+    "reconciliation_pass": true,
+    "clean_record_id_unique": true
+  },
+  "normalization_summary": {
+    "rows_converted_ddmmyyyy": 480,
+    "rows_with_comma_numbers": 480,
+    "rows_normalized_case_or_ws": 960
+  },
+  "quarantine_multi_reason_rows": 0,
+  "quarantine_reason_token_counts": {
+    "INVALID_FK_SKU_ID": 480,
+    "NON_NUMERIC_UNIT_PRICE": 480,
+    "DISCOUNT_RATE_OUT_OF_RANGE": 480,
+    "QUANTITY_LE_ZERO": 480,
+    "INVALID_RECORD_DATE": 480,
+    "MISSING_STORE_ID": 480
+  },
+  "quarantine_reason_combo_counts": {
+    "INVALID_FK_SKU_ID": 480,
+    "NON_NUMERIC_UNIT_PRICE": 480,
+    "DISCOUNT_RATE_OUT_OF_RANGE": 480,
+    "QUANTITY_LE_ZERO": 480,
+    "INVALID_RECORD_DATE": 480,
+    "MISSING_STORE_ID": 480
+  },
+  "clean_status_distribution": {
+    "COMPLETED": {
+      "count": 39780,
+      "revenue": 77115552503,
+      "cogs": 40435763824,
+      "gross_profit": 36679788679
+    },
+    "CANCELLED": {
+      "count": 3055,
+      "revenue": 0,
+      "cogs": 0,
+      "gross_profit": 0
+    },
+    "RETURNED": {
+      "count": 2285,
+      "revenue": 0,
+      "cogs": 0,
+      "gross_profit": 0
+    }
+  },
+  "financial_summary_clean": {
+    "rounding_rule": "Decimal ROUND_HALF_UP to nearest VND (0.5 -> up)",
+    "total_revenue": 77115552503,
+    "total_cogs": 40435763824,
+    "total_gross_profit": 36679788679,
+    "overall_gross_margin_ratio": 0.475647
+  },
+  "events_join_reconciliation": {
+    "events_raw_rows": 71977,
+    "events_unique_record_ids": 35916,
+    "events_matched_to_clean": 67593,
+    "events_excluded_non_clean_records": 4384,
+    "clean_rows_with_events": 33724,
+    "clean_rows_without_events": 11396,
+    "no_event_score_mean_is_nan": true,
+    "rows_before_event_join": 45120,
+    "rows_after_event_join": 45120,
+    "revenue_before_event_join": 77115552503,
+    "revenue_after_event_join": 77115552503,
+    "antifanout_events_passed": true
+  },
+  "dimension_join_reconciliation": {
+    "rows_before_dim_join": 45120,
+    "rows_after_dim_join": 45120,
+    "revenue_before_dim_join": 77115552503,
+    "revenue_after_dim_join": 77115552503,
+    "null_dimension_fields": {
+      "null_unit_name": 0,
+      "null_region": 0,
+      "null_item_name": 0,
+      "null_category": 0,
+      "null_segment": 0
+    },
+    "antifanout_dims_passed": true
+  },
+  "outlier_summary": {
+    "method": "Tukey Upper Fence (Q3 + 1.5 * IQR) — flag only, 0 rows deleted",
+    "quantity_q1": 2.0,
+    "quantity_q3": 4.0,
+    "quantity_iqr": 2.0,
+    "quantity_upper_fence": 7.0,
+    "quantity_max": 210,
+    "outlier_qty_count": 87,
+    "completed_revenue_q1": 930240.0,
+    "completed_revenue_q3": 2510280.0,
+    "completed_revenue_iqr": 1580040.0,
+    "completed_revenue_upper_fence": 4880340.0,
+    "completed_revenue_max": 154424970,
+    "outlier_revenue_count": 234,
+    "outlier_any_count": 242,
+    "rows_deleted_as_outliers": 0
+  },
+  "outputs": {
+    "clean_csv": "C:\\Users\\Admin\\Downloads\\DA301_GK\\output\\clean.csv",
+    "duplicates_csv": "C:\\Users\\Admin\\Downloads\\DA301_GK\\output\\duplicates.csv",
+    "quarantine_csv": "C:\\Users\\Admin\\Downloads\\DA301_GK\\output\\quarantine.csv",
+    "quality_report_json": "C:\\Users\\Admin\\Downloads\\DA301_GK\\output\\quality_report.json",
+    "quality_report_md": "C:\\Users\\Admin\\Downloads\\DA301_GK\\output\\quality_report.md"
+  }
+}

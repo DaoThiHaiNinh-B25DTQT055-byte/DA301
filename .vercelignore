@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+output/web_sessions/
+output/replay_sandbox/
+.git/
+*.tmp

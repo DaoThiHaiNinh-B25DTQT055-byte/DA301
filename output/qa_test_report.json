@@ -1,0 +1,205 @@
+{
+  "run_timestamp": "2026-12-04T14:58:36",
+  "data_dir": "C:\\Users\\Admin\\Downloads\\DA301_GK",
+  "output_dir": "C:\\Users\\Admin\\Downloads\\DA301_GK\\output",
+  "overall_status": "PASS",
+  "total_duration_sec": 7.3494,
+  "summary": {
+    "total_tests": 8,
+    "passed": 8,
+    "failed": 0
+  },
+  "test_cases": [
+    {
+      "test_id": "TC01_STANDARDIZATION",
+      "status": "PASS",
+      "duration_sec": 0.2073,
+      "input": "Mẫu chuẩn hóa ('29/01/2025', '516,800', ' completed ', '  web '), biên 10.5/11.5/0.5 & toàn bộ output/clean.csv (45.120 dòng)",
+      "expected": "Ngày ISO YYYY-MM-DD, xóa dấu phẩy số, strip().upper(), ROUND_HALF_UP(10.5)=11 (khác Python round=10), CANCELLED/RETURNED=0, 0 lỗi định dạng trong clean.csv",
+      "actual": "norm_date=2025-01-29, price=516800, r(10.5)=11, r(11.5)=12, r(0.5)=1, r(CANCELLED)=0, clean_csv_format_errors=0",
+      "details": {
+        "date_ddmmyyyy_to_iso": true,
+        "thousand_comma_removed": true,
+        "strip_upper_codes_cat": true,
+        "round_half_up_10_5_to_11": true,
+        "round_half_up_11_5_to_12": true,
+        "round_half_up_0_5_to_1": true,
+        "cancelled_returned_zero_rev": true,
+        "clean_csv_all_normalized": true
+      }
+    },
+    {
+      "test_id": "TC02_DUPLICATES",
+      "status": "PASS",
+      "duration_sec": 0.2292,
+      "input": "output/duplicates.csv (480 dòng thực tế) + Bộ test giả lập trùng mã D06-CONFLICT-01 khác đơn giá (500.000 vs 650.000)",
+      "expected": "Tách đúng 480 bản lặp có đủ dấu vết source_file/source_row/reason; clean.csv duy nhất 100%; trùng mã khác nội dung phải dừng HITL & cách ly cả nhóm (2 dòng)",
+      "actual": "duplicates=480 dòng (đủ dấu vết=True), clean_unique=True, conflict_halted=True, isolated_group=2",
+      "details": {
+        "actual_duplicates_count_480": true,
+        "trace_columns_present_and_populated": true,
+        "clean_record_id_100pct_unique": true,
+        "conflict_duplicate_triggers_hitl_halt": true,
+        "conflict_entire_group_isolated": true
+      }
+    },
+    {
+      "test_id": "TC03_QUARANTINE",
+      "status": "PASS",
+      "duration_sec": 0.19,
+      "input": "output/quarantine.csv (2.880 dòng thực tế) + 4 ca test lỗi (sai FK, số âm/qty<=0, discount=1.25, khuyết unit_price)",
+      "expected": "48.480 = 45.120 + 2.880 + 480; không đếm trùng dòng đa lỗi; 4/4 ca lỗi bị cách ly (0 dòng tự điền khuyết)",
+      "actual": "quarantine_actual=2880 (48480_ok=True), synthetic_quarantined=4/4, multi_error_T-Q2='QUANTITY_LE_ZERO;NEGATIVE_UNIT_PRICE;NEGATIVE_UNIT_COST;NEGATIVE_COLLECTION_AGE_DAYS'",
+      "details": {
+        "actual_quarantine_2880_and_reconciliation_48480": true,
+        "no_overlap_between_clean_and_quarantine": true,
+        "actual_quarantine_has_full_trace": true,
+        "synthetic_0_clean_4_quarantined_no_double_count": true,
+        "invalid_fk_detected": true,
+        "negative_values_and_qty_le_0_detected": true,
+        "discount_out_of_0_1_detected": true,
+        "missing_price_quarantined_not_imputed": true
+      }
+    },
+    {
+      "test_id": "TC04_VALID_OUTLIERS",
+      "status": "PASS",
+      "duration_sec": 0.1057,
+      "input": "output/clean.csv & output/quarantine.csv (kiểm tra 3 ngoại lai lớn nhất: D06-004689, D06-026571, D06-021882)",
+      "expected": "Ngoại lai hợp lệ được gắn cờ outlier_flag=True và giữ nguyên 100% trong clean.csv (0 dòng bị xóa/cách ly vì lớn)",
+      "actual": "outlier_flag=True: 242 dòng (qty=87, rev=234), max_qty=210, max_rev=154,424,970 VNĐ, 3/3 top outlier giữ nguyên trong clean.csv",
+      "details": {
+        "outliers_flagged_in_clean": true,
+        "top_valid_outliers_kept_and_flagged": true,
+        "top_valid_outliers_not_quarantined": true,
+        "max_valid_qty_and_rev_preserved": true
+      }
+    },
+    {
+      "test_id": "TC05_SAFE_JOINS",
+      "status": "PASS",
+      "duration_sec": 0.2265,
+      "input": "events.csv (71.977 dòng), targets.csv (360 dòng), output/clean.csv (45.120 dòng), output/kpi_monthly_store.csv (360 dòng)",
+      "expected": "0 dòng nhân bản; doanh thu trước/sau nối = 77.115.552.503 VNĐ; tổng target = 79.986.560.316 VNĐ; sự kiện của dòng lỗi không kéo dòng lỗi vào clean.csv; không sự kiện -> event_score_mean=NaN",
+      "actual": "clean_rows=45120, ms_rows=360, rev=77,115,552,503, target=79,986,560,316, q_pulled_back=0/2192, no_ev_nan=True",
+      "details": {
+        "clean_rows_exact_45120_no_event_fanout": true,
+        "no_event_rows_have_nan_score_mean": true,
+        "quarantined_events_not_pulled_back": true,
+        "monthly_store_rows_exact_360": true,
+        "revenue_identical_clean_vs_monthly_store": true,
+        "completed_tx_identical_clean_vs_monthly_store": true,
+        "target_sum_identical_no_fanout": true
+      }
+    },
+    {
+      "test_id": "TC06_INDEPENDENT_KPI",
+      "status": "PASS",
+      "duration_sec": 0.8117,
+      "input": "Tính độc lập từ đầu bằng Python thuần (chỉ dùng csv + decimal, KHÔNG dùng pandas) trên source_A.csv + source_B.csv + danh mục",
+      "expected": "Sai số = 0 tuyệt đối so với pipeline pandas cho 3 KPI: Tổng doanh thu, Tổng lợi nhuận gộp và AOV COMPLETED",
+      "actual": "Pure Python: Rev=77,115,552,503, GP=36,679,788,679, AOV=1,938,550.84 | Pipeline: Rev=77,115,552,503, GP=36,679,788,679, AOV=1,938,550.84 | Diff: Rev=0, GP=0, AOV=0.0",
+      "details": {
+        "independent": {
+          "clean_cnt": 45120,
+          "completed_cnt": 39780,
+          "total_revenue": 77115552503,
+          "total_cogs": 40435763824,
+          "total_gross_profit": 36679788679,
+          "aov_completed": 1938550.84
+        },
+        "pipeline": {
+          "revenue": 77115552503,
+          "gp": 36679788679,
+          "aov": 1938550.84
+        },
+        "checks": {
+          "revenue_exact_zero_diff": true,
+          "gross_profit_exact_zero_diff": true,
+          "aov_exact_zero_diff": true,
+          "completed_count_exact_match": true
+        }
+      }
+    },
+    {
+      "test_id": "TC07_IDEMPOTENT_REPLAY",
+      "status": "PASS",
+      "duration_sec": 3.7808,
+      "run1_duration_sec": 3.5335,
+      "run2_duration_sec": 0.2473,
+      "input": "Bản sao cô lập của output/clean.csv (45.120 dòng) + nạp replay_batch.csv (1.050 dòng = 1.000 mới T01/2026 + 50 đã có) 2 lần liên tiếp",
+      "expected": "Run 1 nạp phần mới hợp lệ & bỏ 50 mã cũ; Run 2 thêm 0 dòng mới, giữ nguyên 100% tập khóa hợp lệ (SHA-256) và tổng doanh thu; T01/2026 trả target_achievement=NA; lịch sử 2025 bất biến",
+      "actual": "Run 1 (3.5335s): +1000 sạch, 50 trùng cũ, 0 lỗi -> Tổng khóa=46,120, Tổng DT=78,807,994,740 VNĐ (T01/2026=1,692,442,237 VNĐ, target=NA) | Run 2 (0.2473s): +0 sạch -> Tổng khóa=46,120, Tổng DT=78,807,994,740 VNĐ (Chênh lệch Run2-Run1 = 0 VNĐ, SHA-256 khóa khớp=True, Lịch sử 2025 bất biến=True)",
+      "details": {
+        "run1": {
+          "duration_sec": 3.5335,
+          "replay_input_rows": 1050,
+          "internal_duplicate_rows": 0,
+          "existing_overlap_duplicate_rows": 50,
+          "new_clean_rows_added": 1000,
+          "new_quarantine_rows": 0,
+          "state_total_clean_rows": 46120,
+          "state_unique_valid_keys": 46120,
+          "state_valid_keys_is_unique": true,
+          "state_valid_keys_sha256": "c8ae46f4ab3fd8d7191fc91dbcd6a3a39cd18e93d7a486c9711cb5fac3cb2162",
+          "state_total_revenue": 78807994740,
+          "state_total_gross_profit": 37486479188,
+          "jan2026_clean_rows": 1000,
+          "jan2026_completed_rows": 884,
+          "jan2026_revenue": 1692442237,
+          "jan2026_target_all_na": true,
+          "jan2026_target_achievement_all_na": true,
+          "jan2026_event_count_all_zero": true,
+          "jan2026_event_score_mean_all_na": true
+        },
+        "run2": {
+          "duration_sec": 0.2473,
+          "replay_input_rows": 1050,
+          "internal_duplicate_rows": 0,
+          "existing_overlap_duplicate_rows": 1050,
+          "new_clean_rows_added": 0,
+          "new_quarantine_rows": 0,
+          "state_total_clean_rows": 46120,
+          "state_unique_valid_keys": 46120,
+          "state_valid_keys_is_unique": true,
+          "state_valid_keys_sha256": "c8ae46f4ab3fd8d7191fc91dbcd6a3a39cd18e93d7a486c9711cb5fac3cb2162",
+          "state_total_revenue": 78807994740,
+          "state_total_gross_profit": 37486479188,
+          "jan2026_clean_rows": 1000,
+          "jan2026_completed_rows": 884,
+          "jan2026_revenue": 1692442237,
+          "jan2026_target_all_na": true,
+          "jan2026_target_achievement_all_na": true,
+          "jan2026_event_count_all_zero": true,
+          "jan2026_event_score_mean_all_na": true
+        },
+        "checks": {
+          "replay_input_1050_rows": true,
+          "run1_detects_50_existing_ids": true,
+          "run2_adds_zero_new_rows": true,
+          "run1_eq_run2_valid_keys_count": true,
+          "run1_eq_run2_valid_keys_sha256": true,
+          "run1_eq_run2_total_revenue": true,
+          "run1_eq_run2_jan2026_revenue": true,
+          "jan2026_missing_target_returns_NA_not_0": true,
+          "jan2026_no_events_score_NA": true,
+          "baseline_2025_files_100pct_immutable": true
+        }
+      }
+    },
+    {
+      "test_id": "TC08_MISSING_COLUMN",
+      "status": "PASS",
+      "duration_sec": 0.0627,
+      "input": "source_A.csv bản thử nghiệm bị xóa cột bắt buộc `unit_price` (còn 11/12 cột) + output/clean.csv hợp lệ có sẵn trước đó",
+      "expected": "Báo lỗi SchemaValidationError chỉ rõ cột `unit_price`, dừng xuất kết quả phân tích mới và giữ nguyên SHA-256 kết quả hợp lệ trước đó",
+      "actual": "error_raised=True ('Tệp 'source_A.csv' thiếu cột bắt buộc: ['unit_price']. Dừng xử lý và giữ nguyên kết quả hợp lệ trước đó.'), prior_output_sha256_unchanged=True, no_new_output=True",
+      "details": {
+        "schema_validation_error_raised": true,
+        "error_message_identifies_unit_price": true,
+        "prior_valid_output_preserved_exact_sha256": true,
+        "no_partial_new_output_written": true
+      }
+    }
+  ]
+}
